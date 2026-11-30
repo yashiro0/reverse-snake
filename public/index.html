@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reverse Snake</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Reverse Snake</h1>
+  <p class="hint">Every bite flips you around — your <span class="tail-word">orange tail</span> becomes your head. The arrow shows which way you'll go.</p>
+
+  <div class="layout">
+    <div class="game-area">
+      <div class="score-bar">Score: <span id="score">0</span></div>
+      <canvas id="game" width="400" height="400"></canvas>
+
+      <!-- Start screen -->
+      <div id="start-screen" class="overlay">
+        <p>Use the arrow keys or WASD</p>
+        <button id="start-btn">Start</button>
+      </div>
+
+      <!-- Game over screen (score saving gets wired up in Step 4) -->
+      <div id="game-over" class="overlay" style="display:none">
+        <h2>Game over</h2>
+        <p>Your score: <span id="final-score">0</span></p>
+        <input id="player-name" type="text" maxlength="20" placeholder="Your name">
+        <button id="submit-btn">Save score</button>
+        <button id="restart-btn">Play again</button>
+      </div>
+    </div>
+
+    <div class="leaderboard">
+      <h2>Top 10</h2>
+      <ol id="leaderboard-list">
+        <li class="muted">Loading...</li>
+      </ol>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
