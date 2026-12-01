@@ -1,11 +1,11 @@
 // ===== Settings =====
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
-const CELL = 20;                       // size of one grid square in pixels
-const COLS = canvas.width / CELL;      // 20 columns
-const ROWS = canvas.height / CELL;     // 20 rows
-const SPEED = 120;                     // ms between moves (lower = faster)
-const FLIP_PAUSE = 400;                // ms freeze after a flip so the player can react
+const CELL = 40;                       // size of one grid square in pixels
+const COLS = canvas.width / CELL;      // number of columns (canvas width / CELL)
+const ROWS = canvas.height / CELL;     // number of rows (canvas height / CELL)
+const SPEED = 100;                     // ms between moves (lower = faster)
+const FLIP_PAUSE = 100;                // ms freeze after a flip so the player can react
 
 // ===== Game state =====
 let snake;        // array of {x, y}; snake[0] is the head, last item is the tail
@@ -19,7 +19,10 @@ let alive = false;
 
 // ===== Start / restart =====
 function startGame() {
-  snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+  // Start in the middle of the board, whatever size the grid is
+  const midX = Math.floor(COLS / 2);
+  const midY = Math.floor(ROWS / 2);
+  snake = [{ x: midX, y: midY }, { x: midX - 1, y: midY }, { x: midX - 2, y: midY }];
   dir = { x: 1, y: 0 };
   nextDir = dir;
   score = 0;
@@ -74,7 +77,7 @@ function tick() {
   if (ate) {
     score++;
     $('#score').text(score);
-    flip();                   // THE TWIST
+    flip(); 
     food = randomFood();
   } else {
     snake.pop();              // remove the tail so the length stays the same
@@ -83,7 +86,7 @@ function tick() {
   draw();
 }
 
-// ===== THE TWIST: the tail becomes the head =====
+// tail becomes head
 function flip() {
   snake.reverse();
 
@@ -111,34 +114,39 @@ function gameOver() {
 function draw() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  // Food
-  ctx.fillStyle = '#ef4444';
-  drawCell(food, 4);
+  // Food (round)
+  drawCircle(food, '#ef4444', CELL / 2 - 4);
 
-  // Body
+  // Body: one thick line through the middle of every segment.
+  // lineJoin/lineCap 'round' make every turn a smooth curve.
+  ctx.strokeStyle = '#16a34a';
+  ctx.lineWidth = CELL - 2;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  ctx.beginPath();
   snake.forEach((seg, i) => {
-    if (i === 0) ctx.fillStyle = '#4ade80';                 // head: light green
-    else if (i === snake.length - 1) ctx.fillStyle = '#f59e0b'; // tail: orange
-    else ctx.fillStyle = '#16a34a';                         // body: green
-    drawCell(seg, 1);
+    const cx = seg.x * CELL + CELL / 2;
+    const cy = seg.y * CELL + CELL / 2;
+    if (i === 0) ctx.moveTo(cx, cy);
+    else ctx.lineTo(cx, cy);
   });
+  ctx.stroke();
+
+  // Head and tail drawn on top as circles in their own colors
+  const tail = snake[snake.length - 1];
+  drawCircle(snake[0], '#4ade80', CELL / 2 - 1); // head: light green
+  drawCircle(tail, '#f59e0b', CELL / 2 - 1);     // tail: orange
 
   // Arrow on the tail showing which way you'll go after the next flip
-  const tail = snake[snake.length - 1];
   const beforeTail = snake[snake.length - 2];
   drawArrow(tail, tail.x - beforeTail.x, tail.y - beforeTail.y);
-
-  // "FLIP!" text during the freeze
-  if (alive && Date.now() < pausedUntil) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-    ctx.font = 'bold 32px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('FLIP!', canvas.width / 2, 40);
-  }
 }
 
-function drawCell(pos, padding) {
-  ctx.fillRect(pos.x * CELL + padding, pos.y * CELL + padding, CELL - padding * 2, CELL - padding * 2);
+function drawCircle(pos, color, radius) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(pos.x * CELL + CELL / 2, pos.y * CELL + CELL / 2, radius, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 // Small triangle pointing in direction (dx, dy) inside a cell
